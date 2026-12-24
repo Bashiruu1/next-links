@@ -13,7 +13,7 @@ Live demo: *(add your URL here)*
 - **Server-side platform data** — optional TikTok / Instagram credentials add live follower counts and thumbnails; static fallbacks otherwise
 - **Daily refresh** — the page revalidates once a day (`revalidate = 86400`)
 - **Share modal** — native share sheet on mobile, clipboard + social links fallback on desktop
-- **Dark grid theme** — configurable via the theme block in `src/config/links.ts`
+- **Dark grid theme** — configurable via the theme block in `src/config/shared/index.ts`
 - **Typed config** — full TypeScript types with JSDoc; wrong config is a compile error
 - **Tests** — Vitest + React Testing Library covering components, the page, and config
 - **Docker support** — dev and test services via docker-compose (see [Docker](#docker))
