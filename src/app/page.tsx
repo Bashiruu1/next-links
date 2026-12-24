@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import { config, LinkType } from "@/config/links";
 import type { CardLink, LinkItem } from "@/config/links";
 import { platformRegistry } from "@/lib/platforms/registry";
@@ -59,6 +60,12 @@ function buildSubtitle(link: CardLink, data: PlatformData): string {
 // ── Page ─────────────────────────────────────────────────────────────────────
 
 export const revalidate = 86400; // re-fetch platform data once per day
+
+// Set here, not in the root layout, so the media page and 404 don't inherit it.
+export const metadata: Metadata = {
+  title: config.meta.title,
+  description: config.meta.description,
+};
 
 export default async function Home() {
   const { profile, socials, links, theme, meta } = config;

@@ -28,7 +28,7 @@ Key differences to be aware of:
 ```
 src/
 ├── app/page.tsx          ← links page; async Server Component; all server-side data fetching happens here
-├── app/media/page.tsx    ← media page (placeholder)
+├── app/media/page.tsx    ← media page (placeholder; only reachable through the subdomain rewrite)
 ├── config/
 │   ├── links/index.ts    ← links page data (links, meta)
 │   ├── media/index.ts    ← media page data (subdomain, meta)
@@ -59,14 +59,13 @@ Code under `shared/` and `media/` must not import from `@/config/links` or `@/co
 
 ## Media subdomain routing
 
-`next.config.ts` rewrites `/` to `/media` when the hostname starts with `mediaConfig.subdomain` followed by a dot, on any domain. It must stay a `beforeFiles` rewrite, or the home page matches first. `next.config.ts` imports `./src/config/media` by relative path, so that file must not use `@/` imports.
+`next.config.ts` has three `beforeFiles` rewrites. They must stay `beforeFiles`, or pages and public files match first.
 
-The three link types are:
-- `ButtonLink` — a simple pill button
-- `CardLink` — a card with stacked phone thumbnails (`platform` + `handle` for live data; `videos?: string[]` is deprecated)
-- `SocialPillLink` — a pill with optional avatar and platform icon
+1. `/media` → 404 on every host. It is an internal route.
+2. `/` → `/media` when the hostname starts with `mediaConfig.subdomain` followed by a dot.
+3. `*.html` → 404 on that subdomain.
 
-Do not create parallel type definitions.
+Every matching rule applies in order, so rule 1 must stay before rule 2. `next.config.ts` imports `./src/config/media` by relative path, so that file must not use `@/` imports.
 
 ---
 

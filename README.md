@@ -12,7 +12,7 @@ Live demo: *(add your URL here)*
 - **Three link types** — pill buttons, social pills with avatars, and TikTok-style cards with stacked phone thumbnails
 - **Server-side platform data** — optional TikTok / Instagram credentials add live follower counts and thumbnails; static fallbacks otherwise
 - **Daily refresh** — the page revalidates once a day (`revalidate = 86400`)
-- **Media page** — `/media`, also served at `/` on its own subdomain
+- **Media page** — served at `/` on its own subdomain
 - **Share modal** — native share sheet on mobile, clipboard + social links fallback on desktop
 - **Dark grid theme** — configurable via the theme block in `src/config/shared/index.ts`
 - **Typed config** — full TypeScript types with JSDoc; wrong config is a compile error
@@ -134,7 +134,7 @@ next-links/
 │   ├── app/
 │   │   ├── page.tsx          # async Server Component — resolves card data on the server
 │   │   ├── media/page.tsx    # media page (placeholder)
-│   │   ├── layout.tsx        # root layout, metadata, CSP
+│   │   ├── layout.tsx        # root layout, CSP
 │   │   └── globals.css       # dark grid background + Tailwind
 │   ├── components/
 │   │   ├── links/            # links page items: button, card, social pill
@@ -183,7 +183,7 @@ The data belongs to the account that owns the token.
 
 ## Media subdomain
 
-The media page lives at `/media`. A rewrite in `next.config.ts` also serves it at `/` on the subdomain set in `src/config/media/index.ts`, whatever the domain:
+A rewrite in `next.config.ts` shows the media page at `/` on the subdomain set in `src/config/media/index.ts`, whatever the domain:
 
 ```ts
 export const mediaConfig: MediaConfig = {
@@ -192,7 +192,16 @@ export const mediaConfig: MediaConfig = {
 };
 ```
 
-Add `media.your-domain.com` to the same Vercel project. `/media` stays reachable on the main domain.
+Add `media.your-domain.com` to the same Vercel project.
+
+| Visit | Result |
+|---|---|
+| `your-domain.com` | links page |
+| `media.your-domain.com` | media page |
+| `/media` on either | 404 |
+| any other unknown path | 404 |
+
+The page source is in `src/app/media/`, but `/media` itself is never served. HTML files in `public/` load on the main domain only. Hosts without the subdomain, including `localhost` and `*.vercel.app` preview URLs, show the links page.
 
 To try it locally:
 

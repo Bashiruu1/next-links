@@ -19,23 +19,22 @@ async function rewrittenPath(url: string) {
   return rewritten ? new URL(rewritten).pathname : null;
 }
 
-describe("media host rewrite", () => {
-  it("is a beforeFiles rewrite, so the home page cannot win", async () => {
+const { subdomain } = mediaConfig;
+const mediaHost = `${subdomain}.sarahbashir.com`;
+const roadmap = "/learning_about_cyber_security.html";
+
+describe("media subdomain routing", () => {
+  it("uses beforeFiles, so pages and public files cannot win", async () => {
     const rewrites = await nextConfig.rewrites!();
-    expect(rewrites).toMatchObject({
-      beforeFiles: [{ source: "/", destination: "/media" }],
-    });
+    expect(rewrites).toMatchObject({ afterFiles: [], fallback: [] });
   });
 
-  const { subdomain } = mediaConfig;
-
-  it.each([
-    `${subdomain}.sarahbashir.com`,
-    `${subdomain}.example.org`,
-    `${subdomain}.localhost:3000`,
-  ])('serves /media at "/" on %s', async (host) => {
-    expect(await rewrittenPath(`https://${host}/`)).toBe("/media");
-  });
+  it.each([mediaHost, `${subdomain}.example.org`, `${subdomain}.localhost:3000`])(
+    'shows the media page at "/" on %s',
+    async (host) => {
+      expect(await rewrittenPath(`https://${host}/`)).toBe("/media");
+    }
+  );
 
   it.each([
     "sarahbashir.com",
@@ -47,7 +46,19 @@ describe("media host rewrite", () => {
     expect(await rewrittenPath(`https://${host}/`)).toBeNull();
   });
 
-  it("leaves other paths alone on the media host", async () => {
-    expect(await rewrittenPath(`https://${subdomain}.sarahbashir.com/favicon.ico`)).toBeNull();
+  it.each(["sarahbashir.com", mediaHost, "localhost:3000"])(
+    "returns not found for /media on %s",
+    async (host) => {
+      expect(await rewrittenPath(`https://${host}/media`)).toBe("/not-found");
+    }
+  );
+
+  it("keeps the links site's HTML pages off the media host", async () => {
+    expect(await rewrittenPath(`https://${mediaHost}${roadmap}`)).toBe("/not-found");
+    expect(await rewrittenPath(`https://sarahbashir.com${roadmap}`)).toBeNull();
+  });
+
+  it("still serves the favicon on the media host", async () => {
+    expect(await rewrittenPath(`https://${mediaHost}/favicon.ico`)).toBeNull();
   });
 });
