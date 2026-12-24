@@ -64,12 +64,14 @@ export default async function Home() {
   const { profile, socials, links, theme, meta } = config;
 
   const cardDataMap = await resolveCardData(links);
-  const showBranding = meta.showProjectBranding ?? true;
 
   return (
-    <main className="links-page min-h-screen w-full">
+    <main
+      className="links-page min-h-screen w-full"
+      style={{ "--page-bg": theme.background, "--page-grid": theme.gridColor } as React.CSSProperties}
+    >
       {/* Fixed top-left logo + top-right share button */}
-      <TopBar username={profile.username} repoUrl={showBranding ? meta.repoUrl : undefined} />
+      <TopBar username={profile.username} repoUrl={meta.showProjectBranding ? meta.repoUrl : undefined} />
 
       {/* Centred content column — max 480 px wide, matching Linktree's mobile-first layout */}
       <div className="mx-auto w-full max-w-[480px] px-4 pb-16">
@@ -110,7 +112,7 @@ export default async function Home() {
       </div>
 
       {/* Footer */}
-      {showBranding && (
+      {meta.showProjectBranding && (
         <div className="flex flex-col items-center gap-3 pb-10">
           <a
             href={meta.repoUrl}

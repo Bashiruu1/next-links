@@ -132,6 +132,10 @@ describe("config.meta", () => {
     expect(config.meta.url.trim()).not.toBe("");
   });
 
+  it("sets showProjectBranding to a boolean", () => {
+    expect(typeof config.meta.showProjectBranding).toBe("boolean");
+  });
+
   it("has a repoUrl string", () => {
     expect(typeof config.meta.repoUrl).toBe("string");
     expect(config.meta.repoUrl.trim()).not.toBe("");

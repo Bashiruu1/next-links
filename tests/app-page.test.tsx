@@ -10,7 +10,7 @@ afterEach(() => {
   config.meta.showProjectBranding = original.show;
 });
 
-async function renderPage(showProjectBranding?: boolean) {
+async function renderPage(showProjectBranding: boolean) {
   config.links = []; // no links, so no build-time network calls
   config.meta.showProjectBranding = showProjectBranding;
   render(await Home());
@@ -22,6 +22,15 @@ function repoLinks() {
     .filter((link) => link.getAttribute("href") === config.meta.repoUrl);
 }
 
+describe("Home theme", () => {
+  it("passes the page background and grid colors to the stylesheet", async () => {
+    await renderPage(false);
+    const main = screen.getByRole("main");
+    expect(main.style.getPropertyValue("--page-bg")).toBe(config.theme.background);
+    expect(main.style.getPropertyValue("--page-grid")).toBe(config.theme.gridColor);
+  });
+});
+
 describe("Home project branding", () => {
   it("hides every repo link and the credit when false", async () => {
     await renderPage(false);
@@ -29,8 +38,8 @@ describe("Home project branding", () => {
     expect(screen.queryByText("next-links")).not.toBeInTheDocument();
   });
 
-  it.each([true, undefined])("shows both repo links when %s", async (value) => {
-    await renderPage(value);
+  it("shows both repo links and the credit when true", async () => {
+    await renderPage(true);
     expect(repoLinks()).toHaveLength(2);
     expect(screen.getByText("next-links")).toBeInTheDocument();
   });

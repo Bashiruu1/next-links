@@ -4,14 +4,10 @@
 # Services:
 #   dev      Hot-reload dev server at http://localhost:3000
 #   test     Run Vitest once and exit (non-zero exit = test failure)
-#   build    Produce the static /out folder, then exit
-#   runner   Serve the built static site with nginx at http://localhost:8080
 #
 # Quick-start:
 #   docker compose up dev          # hack on the app
 #   docker compose run --rm test   # run tests
-#   docker compose run --rm build  # build static output to ./out
-#   docker compose up runner       # preview the production build locally
 # ─────────────────────────────────────────────────────────────────────────────
 
 services:
@@ -47,26 +43,6 @@ services:
     environment:
       - NODE_ENV=test
     # Exit code propagates: 0 = all passed, non-zero = failures.
-
-  # ── build ─────────────────────────────────────────────────────────────────────
-  build:
-    build:
-      context: .
-      target: builder
-    volumes:
-      # Expose the /out folder to the host after a successful build.
-      - ./out:/app/out
-
-  # ── runner ────────────────────────────────────────────────────────────────────
-  runner:
-    build:
-      context: .
-      target: runner
-    ports:
-      - "8080:80"
-    depends_on:
-      build:
-        condition: service_completed_successfully
 
 volumes:
   node_modules:

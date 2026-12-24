@@ -17,7 +17,7 @@ Pay attention to deprecation notices. APIs you expect may not exist, or may beha
 
 Key differences to be aware of:
 - App Router only — no `pages/` directory
-- `output: 'export'` is set — this is a **fully static site**, no server-side runtime
+- Deployed on Vercel. `next.config.ts` sets no options; there is no `output: 'export'`
 - React 19 — some patterns from older React versions are deprecated
 - Tailwind CSS v4 — uses `@import "tailwindcss"` in CSS, not `@tailwind base/components/utilities`
 
@@ -27,16 +27,17 @@ Key differences to be aware of:
 
 ```
 src/
-├── app/page.tsx          ← async Server Component; all build-time data fetching happens here
+├── app/page.tsx          ← async Server Component; all server-side data fetching happens here
 ├── config/links.ts       ← SINGLE SOURCE OF TRUTH for all user data (profile, links, theme)
 ├── components/           ← React components, all presentational
-└── lib/tiktok.ts         ← build-time HTTP fetch utility (TikTok oEmbed only)
+├── hooks/useShare.ts     ← share modal state
+└── lib/platforms/        ← TikTok and Instagram clients, services and registry
 
 tests/                    ← Vitest + RTL tests, mirrors src/ structure
 public/                   ← static assets (avatar, etc.)
 ```
 
-This is a **static site** (`output: 'export'`). There is no API layer, no database, no auth. All dynamic data (TikTok thumbnails) is fetched at **build time** inside the async Server Component in `app/page.tsx` and baked into the HTML.
+There is no API layer, no database, no auth. Card data (follower counts, thumbnails) is fetched on the **server** inside `app/page.tsx`. The page is prerendered at build time and revalidated once a day (`export const revalidate = 86400`).
 
 ---
 
@@ -46,7 +47,7 @@ This is a **static site** (`output: 'export'`). There is no API layer, no databa
 
 The three link types are:
 - `ButtonLink` — a simple pill button
-- `CardLink` — a card with stacked phone thumbnails (supports `videos?: string[]` for TikTok oEmbed)
+- `CardLink` — a card with stacked phone thumbnails (`platform` + `handle` for live data; `videos?: string[]` is deprecated)
 - `SocialPillLink` — a pill with optional avatar and platform icon
 
 All types are exported from `src/config/links.ts` and imported throughout the app. Do not create parallel type definitions.
@@ -55,12 +56,19 @@ All types are exported from `src/config/links.ts` and imported throughout the ap
 
 ## How thumbnails work
 
-`src/lib/tiktok.ts` exports `fetchTikTokThumbnails(urls: string[]): Promise<string[]>`.
+`src/app/page.tsx` resolves each card link:
+
+- `platform` + `handle` → the service from `platformRegistry` (`src/lib/platforms/registry.ts`). Services return empty data when credentials are missing or a request fails.
+- Deprecated `videos` → `fetchThumbnailsFromUrls(urls: string[]): Promise<string[]>` in `src/lib/platforms/tiktok/TikTokService.ts`.
+
+`fetchThumbnailsFromUrls`:
 
 - Calls `https://www.tiktok.com/oembed?url=<encoded>` for each TikTok URL
 - Non-TikTok URLs are fast-rejected without a network call
-- Returns `""` (empty string) on any failure — never throws
-- Called only from `app/page.tsx` at build time; never from client components
+- Returns `""` (empty string) for a URL that fails — never throws
+- Called only from `app/page.tsx`; never from client components
+
+Credentials come from `TIKTOK_CLIENT_KEY`, `TIKTOK_CLIENT_SECRET`, `TIKTOK_REFRESH_TOKEN` and `INSTAGRAM_ACCESS_TOKEN`.
 
 When writing tests for this function, mock `fetch` with `vi.stubGlobal` and store the spy **before** calling `stubGlobal` (it returns `globalThis`, not the spy):
 
@@ -78,9 +86,9 @@ const spy = vi.stubGlobal("fetch", vi.fn().mockResolvedValue(...));
 ## Component conventions
 
 - **Client components** (`"use client"`) only when browser APIs are needed (event handlers, `navigator.share`, `window`, etc.)
-- **Server components** by default — `app/page.tsx` is async and fetches at build time
+- **Server components** by default — `app/page.tsx` is async and fetches on the server
 - **No `next/image`** for externally-fetched URLs (TikTok thumbnails) — use plain `<img>` tags. The Vitest config mocks `next/image` anyway.
-- **No inline styles** for theming — pass theme values as inline `style` props (e.g., `style={{ color: theme.textColor }}`). Tailwind classes are for layout/spacing only.
+- **Theming** — pass theme values as inline `style` props (e.g., `style={{ color: theme.textColor }}`). Tailwind classes are for layout/spacing only.
 - **Three-dot indicator** on interactive link items uses an SVG with 3 circles, not a text character or chevron.
 
 ---
@@ -101,7 +109,8 @@ Tests live in `tests/`, mirroring `src/`:
 tests/
 ├── components/    ← React Testing Library component tests
 ├── config/        ← config shape/completeness validation
-├── lib/           ← tiktok.ts unit tests (fetch mocking)
+├── lib/           ← TikTok unit tests (fetch mocking)
+├── app-page.test.tsx ← page-level tests
 ├── __mocks__/     ← next/image stub (renders plain <img>)
 └── setup.ts       ← imports @testing-library/jest-dom
 ```
@@ -111,7 +120,7 @@ Runner: `npm run test:run` (CI) or `npm run test` (watch).
 Vitest is configured in `vitest.config.mts`:
 - Environment: jsdom
 - Globals: enabled (no need to import `describe`/`it`/`expect`)
-- `@/*` alias: resolved via explicit `resolve.alias` in vitest config (not via `vite-tsconfig-paths`, which doesn't traverse `exclude`d dirs)
+- `@/*` alias: explicit `resolve.alias` in vitest config (`vite-tsconfig-paths` alone doesn't cover the `exclude`d dirs)
 - `next/image` is aliased to `tests/__mocks__/next-image.tsx`
 
 **Always run `npm run test:run` after any change.** CI will fail on any failing test.
@@ -122,7 +131,8 @@ Vitest is configured in `vitest.config.mts`:
 
 ```bash
 npm run dev            # dev server (requires correct SWC binary for your platform)
-npm run build          # static export → ./out  (fetches TikTok thumbs at build time)
+npm run build          # production build  (fetches card data)
+npm run start          # serve the production build
 npm run test:run       # run all tests once (safe on any platform — no SWC needed)
 npm run test           # watch mode
 npm run lint           # ESLint
@@ -139,39 +149,26 @@ Vitest (`npm run test:run`) does **not** use SWC and works on any platform.
 
 ## CI / deployment
 
-`.github/workflows/deploy.yml`:
-- Triggers: push to `main`, daily cron `0 6 * * *`, `workflow_dispatch`
-- Steps: `npm ci` → `npm run test:run` → `npm run build` → deploy to GitHub Pages
-- Deploy step is guarded with `if: ${{ !env.ACT }}` so it's skipped when running locally with `act`
+`.github/workflows/ci.yml`:
+- Triggers: push and pull request to `main`
+- Steps: `npm ci` → `npm run lint` → `npm run test:run`
 
-Local CI simulation with [act](https://github.com/nektos/act):
-
-```bash
-act                      # simulate push event
-act -j build-and-deploy  # target job directly
-act workflow_dispatch    # manual trigger
-```
-
-`.actrc` configures the runner image and `--reuse` for fast iteration.
+CI does not build or deploy. Vercel builds and deploys the site.
 
 ---
 
 ## Docker
 
-Four services in `docker-compose.yml`:
+Services in `docker-compose.yml`:
 
 | Service | Purpose | Port |
 |---|---|---|
 | `dev` | Next.js dev server with source mount | 3000 |
 | `test` | Runs `npm run test:run` and exits | — |
-| `build` | Runs `npm run build`, outputs `./out` | — |
-| `runner` | nginx serving `./out` | 8080 |
 
 ```bash
 docker-compose up dev
 docker-compose run --rm test
-docker-compose run --rm build
-docker-compose up runner
 ```
 
 ---
@@ -180,9 +177,8 @@ docker-compose up runner
 
 - Do not add a `pages/` directory — App Router only
 - Do not use `getStaticProps` / `getServerSideProps` — these are Pages Router APIs
-- Do not fetch data in client components — all fetching is build-time in `app/page.tsx`
-- Do not add server-only packages that break static export
+- Do not fetch data in client components — all fetching happens on the server in `app/page.tsx`
 - Do not hard-code colors or profile data in components — extend `src/config/links.ts` instead
 - Do not use `next/image` with external TikTok thumbnail URLs — use plain `<img>`
 - Do not delete `next.config.ts` — it is the real config file for this project
-- Do not commit `next.config.js` back if it was removed — it conflicts with `next.config.ts`
+- Do not add `next.config.js` — it takes precedence over `next.config.ts`, which is then ignored. It is gitignored; if a local copy exists, your builds differ from Vercel's
