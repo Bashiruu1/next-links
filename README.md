@@ -1,6 +1,6 @@
 # next-links
 
-A static, self-hostable Linktree clone built with Next.js. Customize a single config file, deploy for free to GitHub Pages or Vercel — no backend, no database, no API keys required.
+A self-hostable Linktree clone built with Next.js. Customize a single config file and deploy to Vercel — no database, and no API keys required.
 
 Live demo: *(add your URL here)*
 
@@ -10,15 +10,13 @@ Live demo: *(add your URL here)*
 
 - **Single config file** — all profile info, links, colors, and metadata live in `src/config/links.ts`
 - **Three link types** — pill buttons, social pills with avatars, and TikTok-style cards with stacked phone thumbnails
-- **Build-time TikTok thumbnails** — fetches real thumbnails via TikTok's public oEmbed API at build time; no credentials needed
-- **Fully static** — outputs plain HTML/CSS/JS to `./out/` via `next export`; hosts anywhere
-- **Daily CI rebuild** — GitHub Actions cron job keeps TikTok thumbnails fresh automatically
+- **Server-side platform data** — optional TikTok / Instagram credentials add live follower counts and thumbnails; static fallbacks otherwise
+- **Daily refresh** — the page revalidates once a day (`revalidate = 86400`)
 - **Share modal** — native share sheet on mobile, clipboard + social links fallback on desktop
-- **Dark grid theme** — configurable via the theme block in `src/config/links.ts`
+- **Dark grid theme** — button and text colors come from the theme block; the page background and grid are set in `src/app/globals.css`
 - **Typed config** — full TypeScript types with JSDoc; wrong config is a compile error
-- **52 tests** — Vitest + React Testing Library covering all components, lib, and config
-- **Docker support** — dev, test, build, and nginx-served production targets via docker-compose
-- **Local CI with `act`** — run the full GitHub Actions workflow locally before pushing
+- **Tests** — Vitest + React Testing Library covering components, the page, and config
+- **Docker support** — dev and test services via docker-compose (see [Docker](#docker))
 
 ---
 
@@ -27,7 +25,6 @@ Live demo: *(add your URL here)*
 ```bash
 git clone https://github.com/Bashiruu1/next-links
 cd next-links
-rm next.config.js          # remove the JS stub; next.config.ts is the real one
 npm install
 npm run dev                # http://localhost:3000
 ```
@@ -48,8 +45,8 @@ export const config: SiteConfig = {
   },
 
   theme: {
-    background:  "#3A2218",  // page background
-    gridColor:   "rgba(200, 160, 120, 0.10)",
+    background:  "#3A2218",  // see note below
+    gridColor:   "rgba(200, 160, 120, 0.10)",  // see note below
     buttonBg:    "#7D6452",
     buttonText:  "#FFFFFF",
     textColor:   "#FFFFFF",
@@ -64,20 +61,20 @@ export const config: SiteConfig = {
 
   links: [
     // Pill button
-    { type: "button", label: "My Website", url: "https://example.com" },
+    {
+      type: "button",
+      label: "My Website",
+      url: "https://example.com",
+      share: { title: "My Website", description: "Shown in the share preview" },
+    },
 
-    // TikTok card with real thumbnails fetched at build time
+    // Platform card: live data when credentials are set, static fallback otherwise
     {
       type: "card",
       platform: "tiktok",
+      handle: "@yourhandle",
       label: "TikTok",
-      subtitle: "Follow for more",
-      videos: [
-        "https://www.tiktok.com/@yourhandle/video/111",
-        "https://www.tiktok.com/@yourhandle/video/222",
-        "https://www.tiktok.com/@yourhandle/video/333",
-      ],
-      url: "https://www.tiktok.com/@yourhandle",
+      followerCount: 1000,  // fallback, optional
     },
 
     // Social pill with avatar
@@ -85,7 +82,6 @@ export const config: SiteConfig = {
       type: "social",
       platform: "youtube",
       label: "YouTube",
-      subtitle: "10K subscribers",
       avatar: "/yt-avatar.png",  // optional
       url: "https://youtube.com/@yourhandle",
     },
@@ -95,11 +91,13 @@ export const config: SiteConfig = {
     title: "Your Name | Links",
     description: "Your bio",
     url: "https://your-domain.com",
+    repoUrl: "https://github.com/you/next-links",
+    showProjectBranding: true,  // false hides the repo links and footer credit
   },
 };
 ```
 
-After editing, run `npm run build` — TikTok thumbnails are baked in at build time.
+> `theme.background` and `theme.gridColor` are part of the config type but are not applied yet. To change the background, edit `.links-page` in `src/app/globals.css`.
 
 ---
 
@@ -108,7 +106,8 @@ After editing, run `npm run build` — TikTok thumbnails are baked in at build t
 | Command | What it does |
 |---|---|
 | `npm run dev` | Dev server at `http://localhost:3000` |
-| `npm run build` | Static export to `./out/` |
+| `npm run build` | Production build |
+| `npm run start` | Serve the production build |
 | `npm run test` | Vitest in watch mode |
 | `npm run test:run` | Vitest single run (used in CI) |
 | `npm run test:ui` | Vitest browser UI |
@@ -124,55 +123,49 @@ After editing, run `npm run build` — TikTok thumbnails are baked in at build t
 next-links/
 ├── src/
 │   ├── app/
-│   │   ├── page.tsx          # async Server Component — fetches TikTok thumbnails at build time
-│   │   ├── layout.tsx        # root layout, metadata
-│   │   └── globals.css       # dark grid background + Tailwind base
-│   ├── components/
-│   │   ├── TopBar.tsx        # fixed logo + share button
-│   │   ├── ShareModal.tsx    # share modal (clipboard, social links)
-│   │   ├── ProfileHeader.tsx # avatar, name, bio, social icons
-│   │   ├── LinkButton.tsx    # pill button link
-│   │   ├── TikTokCard.tsx    # card with stacked phone thumbnails
-│   │   ├── SocialPill.tsx    # pill with optional avatar
-│   │   └── SocialIcons.tsx   # SVG icons for 8 platforms
+│   │   ├── page.tsx          # async Server Component — resolves card data on the server
+│   │   ├── layout.tsx        # root layout, metadata, CSP
+│   │   └── globals.css       # dark grid background + Tailwind
+│   ├── components/           # TopBar, ProfileHeader, link items, share UI, icons
 │   ├── config/
 │   │   └── links.ts          # ← edit this file to customize your page
+│   ├── hooks/
+│   │   └── useShare.ts       # share modal state
 │   └── lib/
-│       └── tiktok.ts         # build-time TikTok oEmbed fetcher
-├── tests/
-│   ├── components/           # React Testing Library tests
-│   ├── config/               # config validation tests
-│   ├── lib/                  # tiktok.ts unit tests
-│   ├── __mocks__/            # next/image stub for jsdom
-│   └── setup.ts              # @testing-library/jest-dom
-├── public/
-│   └── avatar.svg            # replace with your photo
+│       └── platforms/        # TikTok and Instagram clients, services, registry
+├── tests/                    # Vitest + React Testing Library
+├── scripts/
+│   └── get-tiktok-token.mts  # one-time TikTok refresh token setup
+├── public/                   # static assets
 ├── .github/workflows/
-│   └── deploy.yml            # build + test + deploy to GitHub Pages; daily cron
-├── .actrc                    # local `act` config for running CI locally
-├── Dockerfile                # multi-stage: dev / test / builder / nginx runner
-├── docker-compose.yml        # dev, test, build, runner services
-├── next.config.js            # output: 'export', images: { unoptimized: true }
-├── vitest.config.mts         # Vitest config with jsdom + @/* alias
+│   └── ci.yml                # lint + tests on pushes and PRs to main
+├── Dockerfile
+├── docker-compose.yml
+├── next.config.ts
+├── vitest.config.mts
 └── tsconfig.json             # strict TypeScript, @/* → src/*
 ```
 
 ---
 
-## Deploying to GitHub Pages
-
-1. Push to GitHub.
-2. In your repo: **Settings → Pages → Source → GitHub Actions**.
-3. The workflow in `.github/workflows/deploy.yml` runs on every push to `main` and also on a daily cron at 06:00 UTC to refresh TikTok thumbnails.
-4. Update the repo URL in `TopBar.tsx`, `ShareModal.tsx`, and `deploy.yml` to match your repo.
-
 ## Deploying to Vercel
+
+Import the repository in Vercel, or run:
 
 ```bash
 npx vercel
 ```
 
-Vercel detects the static export automatically. No additional config needed.
+Vercel detects Next.js automatically. Deploys are handled by Vercel; the GitHub Actions workflow only runs lint and tests.
+
+To show live TikTok or Instagram data, set these environment variables in your Vercel project:
+
+| Variable | Used for |
+|---|---|
+| `TIKTOK_CLIENT_KEY`, `TIKTOK_CLIENT_SECRET`, `TIKTOK_REFRESH_TOKEN` | TikTok follower count and video covers (see `scripts/get-tiktok-token.mts`) |
+| `INSTAGRAM_ACCESS_TOKEN` | Instagram follower count and media thumbnails |
+
+The data belongs to the account that owns the token.
 
 ---
 
@@ -184,33 +177,20 @@ docker-compose up dev
 
 # Run tests
 docker-compose run --rm test
-
-# Build static site → ./out
-docker-compose run --rm build
-
-# Serve ./out with nginx on :8080
-docker-compose up runner
 ```
 
-## Local CI with act
-
-Simulate the full GitHub Actions workflow locally (requires [act](https://github.com/nektos/act)):
-
-```bash
-act                          # simulate push to main
-act -j build-and-deploy      # run only the build-and-deploy job
-act workflow_dispatch        # trigger the manual workflow
-```
-
-The deploy step is automatically skipped when running locally (guarded by `if: ${{ !env.ACT }}`).
+`docker-compose.yml` also has `build` and `runner` services that expect a static export in `./out`. The project does not configure `output: 'export'`, so those two do not work as they are.
 
 ---
 
-## How TikTok thumbnails work
+## How card data works
 
-`src/lib/tiktok.ts` calls TikTok's public oEmbed endpoint (`tiktok.com/oembed?url=...`) for each URL in a `card` link's `videos` array. This runs **inside `page.tsx` at `npm run build` time** — no browser fetch, no API key, no runtime server. The thumbnail URLs are baked into the static HTML.
+`src/app/page.tsx` resolves each `card` link on the server:
 
-The GitHub Actions daily cron rebuilds the site automatically so thumbnails stay current even after you've deployed.
+- With `platform` and `handle`, the matching service in `src/lib/platforms/` fetches follower count and thumbnails. Without credentials, the card falls back to the static config values.
+- With the deprecated `videos` field, thumbnails come from TikTok's public oEmbed endpoint, no API key needed.
+
+The page is prerendered at build time and regenerated at most once a day, so the browser never calls these APIs.
 
 ---
 
@@ -218,11 +198,12 @@ The GitHub Actions daily cron rebuilds the site automatically so thumbnails stay
 
 | | |
 |---|---|
-| Framework | Next.js 16 (App Router, `output: 'export'`) |
+| Framework | Next.js 16 (App Router) |
 | UI | React 19, Tailwind CSS v4 |
 | Language | TypeScript 5 (strict) |
-| Tests | Vitest 3 + React Testing Library 16 + jsdom |
-| CI/CD | GitHub Actions → GitHub Pages |
+| Tests | Vitest 4 + React Testing Library 16 + jsdom |
+| CI | GitHub Actions (lint + tests) |
+| Hosting | Vercel |
 | Container | Docker (multi-stage) + nginx |
 
 ---

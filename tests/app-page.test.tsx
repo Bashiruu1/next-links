@@ -10,7 +10,7 @@ afterEach(() => {
   config.meta.showProjectBranding = original.show;
 });
 
-async function renderPage(showProjectBranding?: boolean) {
+async function renderPage(showProjectBranding: boolean) {
   config.links = []; // no links, so no build-time network calls
   config.meta.showProjectBranding = showProjectBranding;
   render(await Home());
@@ -29,8 +29,8 @@ describe("Home project branding", () => {
     expect(screen.queryByText("next-links")).not.toBeInTheDocument();
   });
 
-  it.each([true, undefined])("shows both repo links when %s", async (value) => {
-    await renderPage(value);
+  it("shows both repo links and the credit when true", async () => {
+    await renderPage(true);
     expect(repoLinks()).toHaveLength(2);
     expect(screen.getByText("next-links")).toBeInTheDocument();
   });
