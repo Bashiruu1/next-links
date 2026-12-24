@@ -27,23 +27,27 @@ describe("media host rewrite", () => {
     });
   });
 
-  it.each([mediaConfig.host, `${mediaConfig.host}:3000`])(
-    'serves /media at "/" on %s',
-    async (host) => {
-      expect(await rewrittenPath(`https://${host}/`)).toBe("/media");
-    }
-  );
+  const { subdomain } = mediaConfig;
+
+  it.each([
+    `${subdomain}.sarahbashir.com`,
+    `${subdomain}.example.org`,
+    `${subdomain}.localhost:3000`,
+  ])('serves /media at "/" on %s', async (host) => {
+    expect(await rewrittenPath(`https://${host}/`)).toBe("/media");
+  });
 
   it.each([
     "sarahbashir.com",
     "www.sarahbashir.com",
-    "mediaxsarahbashir.com",
-    `${mediaConfig.host}.example.com`,
+    `${subdomain}xsarahbashir.com`,
+    `my${subdomain}.sarahbashir.com`,
+    `www.${subdomain}.sarahbashir.com`,
   ])('leaves "/" alone on %s', async (host) => {
     expect(await rewrittenPath(`https://${host}/`)).toBeNull();
   });
 
   it("leaves other paths alone on the media host", async () => {
-    expect(await rewrittenPath(`https://${mediaConfig.host}/favicon.ico`)).toBeNull();
+    expect(await rewrittenPath(`https://${subdomain}.sarahbashir.com/favicon.ico`)).toBeNull();
   });
 });

@@ -8,10 +8,10 @@
 
 export interface MediaConfig {
   /**
-   * Hostname that shows the media page at "/". Hostname only: no protocol,
-   * port or path, e.g. "media.your-domain.com".
+   * Subdomain that shows the media page at "/", on any domain. "media" matches
+   * media.your-domain.com. The label only: no dots, protocol or domain.
    */
-  host: string;
+  subdomain: string;
   meta: {
     /** Browser tab / SEO title */
     title: string;
@@ -21,7 +21,7 @@ export interface MediaConfig {
 }
 
 export const mediaConfig: MediaConfig = {
-  host: "media.sarahbashir.com",
+  subdomain: "media",
   meta: {
     title: "Sarah Bashir | Media",
     description: "Media page for Sarah Bashir.",

@@ -2,8 +2,8 @@ import { describe, it, expect } from "vitest";
 import { mediaConfig } from "@/config/media";
 
 describe("mediaConfig", () => {
-  it("has a bare hostname", () => {
-    expect(mediaConfig.host).toMatch(/^[a-z0-9-]+(\.[a-z0-9-]+)+$/i);
+  it("has a single subdomain label", () => {
+    expect(mediaConfig.subdomain).toMatch(/^[a-z0-9-]+$/i);
   });
 
   it("has a non-empty title and description", () => {

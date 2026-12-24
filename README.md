@@ -12,7 +12,7 @@ Live demo: *(add your URL here)*
 - **Three link types** — pill buttons, social pills with avatars, and TikTok-style cards with stacked phone thumbnails
 - **Server-side platform data** — optional TikTok / Instagram credentials add live follower counts and thumbnails; static fallbacks otherwise
 - **Daily refresh** — the page revalidates once a day (`revalidate = 86400`)
-- **Media page** — `/media`, also served at `/` on its own hostname
+- **Media page** — `/media`, also served at `/` on its own subdomain
 - **Share modal** — native share sheet on mobile, clipboard + social links fallback on desktop
 - **Dark grid theme** — configurable via the theme block in `src/config/shared/index.ts`
 - **Typed config** — full TypeScript types with JSDoc; wrong config is a compile error
@@ -141,7 +141,7 @@ next-links/
 │   │   └── shared/           # TopBar, ProfileHeader, share UI, icons
 │   ├── config/
 │   │   ├── links/index.ts    # ← your links and page metadata
-│   │   ├── media/index.ts    # ← media page hostname and metadata
+│   │   ├── media/index.ts    # ← media page subdomain and metadata
 │   │   └── shared/index.ts   # ← your profile, socials and theme
 │   └── lib/
 │       └── platforms/        # TikTok and Instagram clients, services, registry
@@ -183,22 +183,22 @@ The data belongs to the account that owns the token.
 
 ## Media subdomain
 
-The media page lives at `/media`. A rewrite in `next.config.ts` also serves it at `/` when the request's hostname is the one set in `src/config/media/index.ts`:
+The media page lives at `/media`. A rewrite in `next.config.ts` also serves it at `/` on the subdomain set in `src/config/media/index.ts`, whatever the domain:
 
 ```ts
 export const mediaConfig: MediaConfig = {
-  host: "media.your-domain.com",
+  subdomain: "media",  // media.your-domain.com
   meta: { title: "Your Name | Media", description: "Your media page" },
 };
 ```
 
-Set `host` to your own subdomain and add that domain to the same Vercel project. `/media` stays reachable on the main domain.
+Add `media.your-domain.com` to the same Vercel project. `/media` stays reachable on the main domain.
 
 To try it locally:
 
 ```bash
 npm run build && npm run start
-curl -H "Host: media.your-domain.com" http://localhost:3000/
+# then open http://media.localhost:3000
 ```
 
 ---

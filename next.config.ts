@@ -2,7 +2,8 @@ import type { NextConfig } from "next";
 import { mediaConfig } from "./src/config/media";
 
 // `has` values are regular expressions, matched against the lowercased hostname.
-const mediaHostPattern = mediaConfig.host.toLowerCase().replaceAll(".", "\\.");
+// This matches the configured subdomain on any domain.
+const mediaHostPattern = `${mediaConfig.subdomain.toLowerCase()}\\..+`;
 
 const nextConfig: NextConfig = {
   async rewrites() {
