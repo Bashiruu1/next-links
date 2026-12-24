@@ -1,6 +1,6 @@
 import { describe, it, expect, afterEach } from "vitest";
 import { render, screen } from "@testing-library/react";
-import Home from "@/app/page";
+import Home, { metadata } from "@/app/page";
 import { config } from "@/config/links";
 
 const original = { links: config.links, show: config.meta.showProjectBranding };
@@ -21,6 +21,13 @@ function repoLinks() {
     .queryAllByRole("link")
     .filter((link) => link.getAttribute("href") === config.meta.repoUrl);
 }
+
+describe("Home metadata", () => {
+  it("uses the links title and description", () => {
+    expect(metadata.title).toBe(config.meta.title);
+    expect(metadata.description).toBe(config.meta.description);
+  });
+});
 
 describe("Home theme", () => {
   it("passes the page background and grid colors to the stylesheet", async () => {

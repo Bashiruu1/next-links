@@ -17,7 +17,7 @@ Pay attention to deprecation notices. APIs you expect may not exist, or may beha
 
 Key differences to be aware of:
 - App Router only — no `pages/` directory
-- Deployed on Vercel. `next.config.ts` sets no options; there is no `output: 'export'`
+- Deployed on Vercel. `next.config.ts` only defines the media subdomain rewrite; there is no `output: 'export'`
 - React 19 — some patterns from older React versions are deprecated
 - Tailwind CSS v4 — uses `@import "tailwindcss"` in CSS, not `@tailwind base/components/utilities`
 
@@ -27,9 +27,11 @@ Key differences to be aware of:
 
 ```
 src/
-├── app/page.tsx          ← async Server Component; all server-side data fetching happens here
+├── app/page.tsx          ← links page; async Server Component; all server-side data fetching happens here
+├── app/media/page.tsx    ← media page (placeholder; only reachable through the subdomain rewrite)
 ├── config/
 │   ├── links/index.ts    ← links page data (links, meta)
+│   ├── media/index.ts    ← media page data (subdomain, meta)
 │   └── shared/index.ts   ← data used by every page (profile, socials, theme)
 ├── components/
 │   ├── links/            ← links page items
@@ -51,14 +53,19 @@ There is no API layer, no database, no auth. Card data (follower counts, thumbna
 - `@/config/shared` exports `sharedConfig` (profile, socials, theme) and the `SharedConfig` and `SocialPlatform` types.
 - `@/config/links` exports `config`, which is `sharedConfig` plus `links` and `meta`, and the link types.
 
-Code under `shared/` must not import from `@/config/links` or `@/components/links`.
+- `@/config/media` exports `mediaConfig` (subdomain and page metadata).
 
-The three link types are:
-- `ButtonLink` — a simple pill button
-- `CardLink` — a card with stacked phone thumbnails (`platform` + `handle` for live data; `videos?: string[]` is deprecated)
-- `SocialPillLink` — a pill with optional avatar and platform icon
+Code under `shared/` and `media/` must not import from `@/config/links` or `@/components/links` (checked by `tests/boundaries.test.ts`).
 
-Do not create parallel type definitions.
+## Media subdomain routing
+
+`next.config.ts` has three `beforeFiles` rewrites. They must stay `beforeFiles`, or pages and public files match first.
+
+1. `/media` → 404 on every host. It is an internal route.
+2. `/` → `/media` when the hostname starts with `mediaConfig.subdomain` followed by a dot.
+3. `*.html` → 404 on that subdomain.
+
+Every matching rule applies in order, so rule 1 must stay before rule 2. `next.config.ts` imports `./src/config/media` by relative path, so that file must not use `@/` imports.
 
 ---
 
