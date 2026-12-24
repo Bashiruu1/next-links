@@ -171,8 +171,6 @@ docker-compose up dev
 docker-compose run --rm test
 ```
 
-The `build` and `runner` services (and `nginx.conf`) expect a static export in `./out`, which this project does not produce. Don't rely on them.
-
 ---
 
 ## What NOT to do

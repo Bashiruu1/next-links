@@ -25,16 +25,14 @@ body {
 
 /* ── Grid background (matches the crosshatch on sarah.bashir's Linktree) ── */
 /*
-   The .links-page class applies the themed background to the main element.
-   Both the background colour and grid-line colour come from the config
-   via inline CSS variables set on the element (see page.tsx).
-   Fallback values match the default theme.
+   Both colours come from the config theme, set as CSS variables on the
+   element (see page.tsx).
 */
 .links-page {
-  background-color: #3a2218;
+  background-color: var(--page-bg);
   background-image:
-    linear-gradient(rgba(200, 160, 120, 0.10) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(200, 160, 120, 0.10) 1px, transparent 1px);
+    linear-gradient(var(--page-grid) 1px, transparent 1px),
+    linear-gradient(90deg, var(--page-grid) 1px, transparent 1px);
   background-size: 28px 28px;
 }
 

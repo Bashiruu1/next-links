@@ -78,9 +78,9 @@ export interface ButtonLink extends LinkBase {
  *   1. Set `platform` to the platform name (e.g. "tiktok") and `handle` to your
  *      username (e.g. "@sarah.rh.bashir").
  *   2. Configure the platform's env vars (see src/lib/platforms/<platform>/).
- *   3. Run `npm run build` — the platform service fetches live follower count,
- *      recent video thumbnails, and profile image at build time.
- *   4. To keep data fresh, rebuild periodically (automated via GitHub Actions cron).
+ *   3. The platform service fetches live follower count, recent video thumbnails,
+ *      and profile image on the server.
+ *   4. The page revalidates once a day to keep the data fresh.
  *
  * FALLBACK: When env vars are not set, the card shows the stacked-phone placeholder
  * and falls back to the static `followerCount` / `displayName` in this config.
@@ -189,7 +189,7 @@ export interface SiteConfig {
     description: string;
     /**
      * Canonical URL of your deployed page (used in share links).
-     * e.g. "https://yourname.github.io/next-links"
+     * e.g. "https://your-domain.com"
      */
     url: string;
     /**
@@ -253,7 +253,7 @@ export const config: SiteConfig = {
 
     // 2 · TikTok feature card
     // Set TIKTOK_CLIENT_KEY / TIKTOK_CLIENT_SECRET / TIKTOK_REFRESH_TOKEN as
-    // GitHub Actions secrets to enable live follower count + video covers.
+    // Vercel environment variables to enable live follower count + video covers.
     // Without those env vars the card falls back to the static values below.
     {
       type: LinkType.Card,

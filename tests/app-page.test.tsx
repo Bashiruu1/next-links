@@ -22,6 +22,15 @@ function repoLinks() {
     .filter((link) => link.getAttribute("href") === config.meta.repoUrl);
 }
 
+describe("Home theme", () => {
+  it("passes the page background and grid colors to the stylesheet", async () => {
+    await renderPage(false);
+    const main = screen.getByRole("main");
+    expect(main.style.getPropertyValue("--page-bg")).toBe(config.theme.background);
+    expect(main.style.getPropertyValue("--page-grid")).toBe(config.theme.gridColor);
+  });
+});
+
 describe("Home project branding", () => {
   it("hides every repo link and the credit when false", async () => {
     await renderPage(false);

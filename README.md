@@ -13,7 +13,7 @@ Live demo: *(add your URL here)*
 - **Server-side platform data** — optional TikTok / Instagram credentials add live follower counts and thumbnails; static fallbacks otherwise
 - **Daily refresh** — the page revalidates once a day (`revalidate = 86400`)
 - **Share modal** — native share sheet on mobile, clipboard + social links fallback on desktop
-- **Dark grid theme** — button and text colors come from the theme block; the page background and grid are set in `src/app/globals.css`
+- **Dark grid theme** — configurable via the theme block in `src/config/links.ts`
 - **Typed config** — full TypeScript types with JSDoc; wrong config is a compile error
 - **Tests** — Vitest + React Testing Library covering components, the page, and config
 - **Docker support** — dev and test services via docker-compose (see [Docker](#docker))
@@ -45,8 +45,8 @@ export const config: SiteConfig = {
   },
 
   theme: {
-    background:  "#3A2218",  // see note below
-    gridColor:   "rgba(200, 160, 120, 0.10)",  // see note below
+    background:  "#3A2218",  // page background
+    gridColor:   "rgba(200, 160, 120, 0.10)",
     buttonBg:    "#7D6452",
     buttonText:  "#FFFFFF",
     textColor:   "#FFFFFF",
@@ -97,7 +97,7 @@ export const config: SiteConfig = {
 };
 ```
 
-> `theme.background` and `theme.gridColor` are part of the config type but are not applied yet. To change the background, edit `.links-page` in `src/app/globals.css`.
+After editing, run `npm run build` to check the result.
 
 ---
 
@@ -179,8 +179,6 @@ docker-compose up dev
 docker-compose run --rm test
 ```
 
-`docker-compose.yml` also has `build` and `runner` services that expect a static export in `./out`. The project does not configure `output: 'export'`, so those two do not work as they are.
-
 ---
 
 ## How card data works
@@ -204,7 +202,7 @@ The page is prerendered at build time and regenerated at most once a day, so the
 | Tests | Vitest 4 + React Testing Library 16 + jsdom |
 | CI | GitHub Actions (lint + tests) |
 | Hosting | Vercel |
-| Container | Docker (multi-stage) + nginx |
+| Local containers | Docker (dev + test) |
 
 ---
 

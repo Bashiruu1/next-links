@@ -19,8 +19,7 @@
 //
 // AFTER YOU GET THE TOKEN:
 //   1. Add TIKTOK_REFRESH_TOKEN to Vercel environment variables
-//   2. Add TIKTOK_REFRESH_TOKEN as a GitHub Actions secret
-//   3. Trigger a rebuild — live TikTok data will appear on your page
+//   2. Redeploy — live TikTok data will appear on your page
 // ─────────────────────────────────────────────────────────────────────────────
 
 import * as crypto from "node:crypto";
@@ -189,7 +188,7 @@ const server = http.createServer(async (req, res) => {
     } else {
       console.log(
         "✓ Refresh token copied to clipboard. Add it as TIKTOK_REFRESH_TOKEN in " +
-        "Vercel environment variables and as a GitHub Actions secret."
+        "Vercel environment variables."
       );
     }
     server.close(() => process.exit(0));

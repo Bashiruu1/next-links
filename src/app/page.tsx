@@ -66,7 +66,10 @@ export default async function Home() {
   const cardDataMap = await resolveCardData(links);
 
   return (
-    <main className="links-page min-h-screen w-full">
+    <main
+      className="links-page min-h-screen w-full"
+      style={{ "--page-bg": theme.background, "--page-grid": theme.gridColor } as React.CSSProperties}
+    >
       {/* Fixed top-left logo + top-right share button */}
       <TopBar username={profile.username} repoUrl={meta.showProjectBranding ? meta.repoUrl : undefined} />
 
