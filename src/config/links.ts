@@ -198,8 +198,8 @@ export interface SiteConfig {
      */
     repoUrl: string;
     /**
-     * Show the "Get your own next-links page" button and project credit
-     * in the page footer. Set to false to hide it on production pages.
+     * Show the project branding: the top-left repo link, the "Get your own
+     * next-links page" button and the footer credit. Set to false to hide it on production pages.
      * Defaults to true when omitted.
      */
     showProjectBranding?: boolean;

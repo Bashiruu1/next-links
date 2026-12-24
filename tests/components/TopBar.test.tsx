@@ -21,6 +21,12 @@ describe("TopBar", () => {
     );
   });
 
+  it("hides the logo link when repoUrl is omitted", () => {
+    render(<TopBar username={defaultProps.username} />);
+    expect(screen.queryByRole("link")).not.toBeInTheDocument();
+    expect(screen.getByLabelText("Share this page")).toBeInTheDocument();
+  });
+
   it("renders the share button", () => {
     render(<TopBar {...defaultProps} />);
     expect(screen.getByLabelText("Share this page")).toBeInTheDocument();
