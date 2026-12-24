@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import { config } from "@/config/links";
+import { sharedConfig } from "@/config/shared";
 import {
   CopyIcon,
   CheckIcon,
@@ -10,7 +10,7 @@ import {
   WhatsAppShareIcon,
   LinkedInShareIcon,
   EmailShareIcon,
-} from "@/components/ShareIcons";
+} from "@/components/shared/ShareIcons";
 
 interface LinkShareOverlayProps {
   url: string;
@@ -128,7 +128,7 @@ export default function LinkShareOverlay({
       color: "#fff",
       kind: "link",
       href: (u) =>
-        `https://twitter.com/intent/tweet?url=${encodeURIComponent(u)}&text=${encodeURIComponent(`Check out ${config.profile.username}'s links!`)}`,
+        `https://twitter.com/intent/tweet?url=${encodeURIComponent(u)}&text=${encodeURIComponent(`Check out ${sharedConfig.profile.username}'s links!`)}`,
     },
     {
       id: "facebook",
@@ -148,7 +148,7 @@ export default function LinkShareOverlay({
       color: "#fff",
       kind: "link",
       href: (u) =>
-        `https://wa.me/?text=${encodeURIComponent(`Check out ${config.profile.username}'s links! ${u}`)}`,
+        `https://wa.me/?text=${encodeURIComponent(`Check out ${sharedConfig.profile.username}'s links! ${u}`)}`,
     },
     {
       id: "linkedin",
@@ -168,7 +168,7 @@ export default function LinkShareOverlay({
       color: "#fff",
       kind: "link",
       href: (u) =>
-        `mailto:?subject=${encodeURIComponent(`${config.profile.username}'s links`)}&body=${encodeURIComponent(u)}`,
+        `mailto:?subject=${encodeURIComponent(`${sharedConfig.profile.username}'s links`)}&body=${encodeURIComponent(u)}`,
     },
   ];
 
@@ -233,7 +233,7 @@ export default function LinkShareOverlay({
               transform: cardHovered ? "scale(1.02)" : "scale(1)",
               boxShadow: cardHovered ? "0 8px 32px rgba(0,0,0,0.15)" : "0 2px 8px rgba(0,0,0,0.06)",
             } : {
-              backgroundColor: config.theme.buttonBg,
+              backgroundColor: sharedConfig.theme.buttonBg,
               transform: cardHovered ? "scale(1.02)" : "scale(1)",
               boxShadow: cardHovered ? "0 8px 32px rgba(0,0,0,0.25)" : "0 2px 8px rgba(0,0,0,0.10)",
             }}
@@ -290,7 +290,7 @@ export default function LinkShareOverlay({
                   </div>
                 )}
                 <div className="px-5 pb-5 text-center">
-                  <p className="text-xs truncate" style={{ color: config.theme.subtextColor }}>
+                  <p className="text-xs truncate" style={{ color: sharedConfig.theme.subtextColor }}>
                     {domain}
                   </p>
                 </div>

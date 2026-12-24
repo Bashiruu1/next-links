@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import ShareModal from "./ShareModal";
+import ShareModal from "@/components/shared/ShareModal";
 
 interface TopBarProps {
   username: string;

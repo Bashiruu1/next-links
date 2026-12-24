@@ -1,14 +1,16 @@
 // ─────────────────────────────────────────────────────────────────────────────
-// next-links · config/links.ts
+// next-links · config/links
 //
-// THIS IS THE ONLY FILE YOU NEED TO EDIT to personalise your page.
+// Settings for the links page. Profile, socials and theme are in
+// `src/config/shared/index.ts`.
 //
-// 1. Update `profile`   → your name, bio, avatar path, and username
-// 2. Update `socials`   → which social-icon shortcuts appear under your bio
-// 3. Update `links`     → your list of link items (see the three types below)
-// 4. Update `theme`     → tweak colours to match your brand
-// 5. Update `meta`      → SEO title + description
+// 1. Update `links`     → your list of link items (see the three types below)
+// 2. Update `meta`      → SEO title + description
 // ─────────────────────────────────────────────────────────────────────────────
+
+import { sharedConfig, type SharedConfig, type SocialPlatform } from "@/config/shared";
+
+export type { SocialPlatform };
 
 // ── Types ────────────────────────────────────────────────────────────────────
 
@@ -21,16 +23,6 @@ export const LinkType = {
   Card: "card",
   Social: "social",
 } as const;
-
-export type SocialPlatform =
-  | "instagram"
-  | "tiktok"
-  | "twitter"
-  | "youtube"
-  | "facebook"
-  | "linkedin"
-  | "github"
-  | "website";
 
 /**
  * Fields shared by all link types.
@@ -146,42 +138,9 @@ export interface SocialPillLink extends LinkBase {
 
 export type LinkItem = ButtonLink | CardLink | SocialPillLink;
 
-export interface SiteConfig {
-  profile: {
-    /** Displayed name */
-    name: string;
-    /** One-line bio shown under the name */
-    bio: string;
-    /**
-     * Path to your avatar image in /public, e.g. "/avatar.jpg"
-     * Recommended size: 200×200 px, square or circular crop
-     */
-    avatar: string;
-    /** Used in the page footer ("Join @username on …") */
-    username: string;
-  };
-  /**
-   * Small social-platform icons shown as a row under the bio.
-   * Supported values: "instagram" | "tiktok" | "twitter" | "youtube" |
-   *                   "facebook" | "linkedin" | "github" | "website"
-   */
-  socials: Array<{ platform: SocialPlatform; url: string }>;
+export interface SiteConfig extends SharedConfig {
   /** Ordered list of links rendered on the page */
   links: LinkItem[];
-  theme: {
-    /** Page background colour */
-    background: string;
-    /** Thin grid-line colour (CSS colour string) */
-    gridColor: string;
-    /** Default button / card background */
-    buttonBg: string;
-    /** Button text colour */
-    buttonText: string;
-    /** Primary text colour (name, labels) */
-    textColor: string;
-    /** Secondary text colour (bio, subtitles) */
-    subtextColor: string;
-  };
   meta: {
     /** Browser tab / SEO title */
     title: string;
@@ -208,20 +167,8 @@ export interface SiteConfig {
 // ── Config ────────────────────────────────────────────────────────────────────
 
 export const config: SiteConfig = {
-  // ── Profile ──────────────────────────────────────────────────────────────
-  profile: {
-    name: "Sarah Bashir",
-    bio: "Creating our dream life, one brick at a time! 🏠✨",
-    // Drop your photo into /public/avatar.jpg and update this path.
-    avatar: "https://ugc.production.linktr.ee/21394185-b95b-4177-aa0e-1a615db2aa74_IMG-0904.jpeg?io=true&size=avatar-v3_0",
-    username: "sarah.bashir",
-  },
-
-  // ── Social icon row ───────────────────────────────────────────────────────
-  socials: [
-    { platform: "instagram", url: "https://www.instagram.com/sarah.rh.bashir" },
-    { platform: "tiktok", url: "https://www.tiktok.com/@sarah.rh.bashir" },
-  ],
+  // Profile, socials and theme
+  ...sharedConfig,
 
   // ── Link items ────────────────────────────────────────────────────────────
   links: [
@@ -275,16 +222,6 @@ export const config: SiteConfig = {
       followerCount: 8700
     }
   ],
-
-  // ── Theme ─────────────────────────────────────────────────────────────────
-  theme: {
-    background: "#3A2218",
-    gridColor: "rgba(200, 160, 120, 0.10)",
-    buttonBg: "#7D6452",
-    buttonText: "#FFFFFF",
-    textColor: "#FFFFFF",
-    subtextColor: "#C8B09A",
-  },
 
   // ── SEO / meta ────────────────────────────────────────────────────────────
   meta: {

@@ -1,6 +1,6 @@
 import { describe, it, expect, vi, afterEach } from "vitest";
 import { render, screen, fireEvent, waitFor } from "@testing-library/react";
-import TopBar from "@/components/TopBar";
+import TopBar from "@/components/shared/TopBar";
 
 const defaultProps = {
   username: "sarah.rh.bashir",

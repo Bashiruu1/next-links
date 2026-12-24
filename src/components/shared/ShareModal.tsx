@@ -9,7 +9,7 @@ import {
   WhatsAppShareIcon,
   LinkedInShareIcon,
   EmailShareIcon,
-} from "./ShareIcons";
+} from "@/components/shared/ShareIcons";
 
 interface ShareModalProps {
   username: string;

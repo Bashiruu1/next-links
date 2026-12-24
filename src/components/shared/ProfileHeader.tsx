@@ -1,10 +1,10 @@
-import type { SiteConfig } from "@/config/links";
-import { PlatformIcon } from "./SocialIcons";
+import type { SharedConfig } from "@/config/shared";
+import { PlatformIcon } from "@/components/shared/SocialIcons";
 
 interface ProfileHeaderProps {
-  profile: SiteConfig["profile"];
-  socials: SiteConfig["socials"];
-  theme: SiteConfig["theme"];
+  profile: SharedConfig["profile"];
+  socials: SharedConfig["socials"];
+  theme: SharedConfig["theme"];
 }
 
 export default function ProfileHeader({ profile, socials, theme }: ProfileHeaderProps) {

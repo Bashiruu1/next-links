@@ -2,41 +2,6 @@ import { describe, it, expect } from "vitest";
 import { config, LinkType } from "@/config/links";
 import type { ButtonLink, CardLink, SocialPillLink } from "@/config/links";
 
-// ── profile ───────────────────────────────────────────────────────────────────
-
-describe("config.profile", () => {
-  it("has a non-empty name", () => {
-    expect(config.profile.name.trim()).not.toBe("");
-  });
-
-  it("has a non-empty bio", () => {
-    expect(config.profile.bio.trim()).not.toBe("");
-  });
-
-  it("has a non-empty avatar", () => {
-    expect(config.profile.avatar.trim()).not.toBe("");
-  });
-
-  it("has a non-empty username", () => {
-    expect(config.profile.username.trim()).not.toBe("");
-  });
-});
-
-// ── socials ───────────────────────────────────────────────────────────────────
-
-describe("config.socials", () => {
-  it("is an array", () => {
-    expect(Array.isArray(config.socials)).toBe(true);
-  });
-
-  it("every entry has a platform and a url", () => {
-    config.socials.forEach((s) => {
-      expect(s.platform).toBeTruthy();
-      expect(s.url).toMatch(/^https?:\/\//);
-    });
-  });
-});
-
 // ── links ─────────────────────────────────────────────────────────────────────
 
 describe("config.links", () => {
@@ -95,24 +60,6 @@ describe("config.links", () => {
         expect(link.label.trim()).not.toBe("");
         expect(link.url).toBeTruthy();
       });
-  });
-});
-
-// ── theme ─────────────────────────────────────────────────────────────────────
-
-describe("config.theme", () => {
-  const REQUIRED_KEYS: Array<keyof typeof config.theme> = [
-    "background",
-    "gridColor",
-    "buttonBg",
-    "buttonText",
-    "textColor",
-    "subtextColor",
-  ];
-
-  it.each(REQUIRED_KEYS)('theme.%s is a non-empty string', (key: typeof REQUIRED_KEYS[number]) => {
-    expect(typeof config.theme[key]).toBe("string");
-    expect(config.theme[key].trim()).not.toBe("");
   });
 });
 

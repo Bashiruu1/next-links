@@ -28,9 +28,12 @@ Key differences to be aware of:
 ```
 src/
 ├── app/page.tsx          ← async Server Component; all server-side data fetching happens here
-├── config/links.ts       ← SINGLE SOURCE OF TRUTH for all user data (profile, links, theme)
-├── components/           ← React components, all presentational
-├── hooks/useShare.ts     ← share modal state
+├── config/
+│   ├── links/index.ts    ← links page data (links, meta)
+│   └── shared/index.ts   ← data used by every page (profile, socials, theme)
+├── components/
+│   ├── links/            ← links page items
+│   └── shared/           ← TopBar, ProfileHeader, share UI, icons, useShare
 └── lib/platforms/        ← TikTok and Instagram clients, services and registry
 
 tests/                    ← Vitest + RTL tests, mirrors src/ structure
@@ -41,16 +44,21 @@ There is no API layer, no database, no auth. Card data (follower counts, thumbna
 
 ---
 
-## The config file is the product
+## The config is the product
 
-`src/config/links.ts` is the only file end-users should need to edit. It is the entire customization surface. When adding features, prefer extending the config types over hard-coding values in components.
+`src/config/` is the only place end-users should need to edit. It is the entire customization surface. When adding features, prefer extending the config types over hard-coding values in components.
+
+- `@/config/shared` exports `sharedConfig` (profile, socials, theme) and the `SharedConfig` and `SocialPlatform` types.
+- `@/config/links` exports `config`, which is `sharedConfig` plus `links` and `meta`, and the link types.
+
+Code under `shared/` must not import from `@/config/links` or `@/components/links`.
 
 The three link types are:
 - `ButtonLink` — a simple pill button
 - `CardLink` — a card with stacked phone thumbnails (`platform` + `handle` for live data; `videos?: string[]` is deprecated)
 - `SocialPillLink` — a pill with optional avatar and platform icon
 
-All types are exported from `src/config/links.ts` and imported throughout the app. Do not create parallel type definitions.
+Do not create parallel type definitions.
 
 ---
 
@@ -107,7 +115,7 @@ Tests live in `tests/`, mirroring `src/`:
 
 ```
 tests/
-├── components/    ← React Testing Library component tests
+├── components/    ← React Testing Library component tests (links/, shared/)
 ├── config/        ← config shape/completeness validation
 ├── lib/           ← TikTok unit tests (fetch mocking)
 ├── app-page.test.tsx ← page-level tests
@@ -178,7 +186,7 @@ docker-compose run --rm test
 - Do not add a `pages/` directory — App Router only
 - Do not use `getStaticProps` / `getServerSideProps` — these are Pages Router APIs
 - Do not fetch data in client components — all fetching happens on the server in `app/page.tsx`
-- Do not hard-code colors or profile data in components — extend `src/config/links.ts` instead
+- Do not hard-code colors or profile data in components — extend the config in `src/config/` instead
 - Do not use `next/image` with external TikTok thumbnail URLs — use plain `<img>`
 - Do not delete `next.config.ts` — it is the real config file for this project
 - Do not add `next.config.js` — it takes precedence over `next.config.ts`, which is then ignored. It is gitignored; if a local copy exists, your builds differ from Vercel's

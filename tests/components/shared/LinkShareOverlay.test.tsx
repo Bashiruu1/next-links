@@ -1,6 +1,6 @@
 import { describe, it, expect, vi } from "vitest";
 import { render, screen, fireEvent } from "@testing-library/react";
-import LinkShareOverlay from "@/components/LinkShareOverlay";
+import LinkShareOverlay from "@/components/shared/LinkShareOverlay";
 
 const SHORT_DESC = "A short description.";
 const LONG_DESC =

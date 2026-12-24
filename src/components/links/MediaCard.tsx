@@ -4,8 +4,8 @@ import { useState, useEffect, useCallback } from "react";
 import { createPortal } from "react-dom";
 import Image from "next/image";
 import type { CardLink, SiteConfig, SocialPlatform } from "@/config/links";
-import { PlatformIcon } from "./SocialIcons";
-import ShareButton from "@/components/ShareButton";
+import { PlatformIcon } from "@/components/shared/SocialIcons";
+import ShareButton from "@/components/shared/ShareButton";
 
 interface MediaCardProps {
   item: CardLink;
