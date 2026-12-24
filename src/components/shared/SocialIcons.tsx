@@ -1,4 +1,4 @@
-import type { SocialPlatform } from "@/config/links";
+import type { SocialPlatform } from "@/config/shared";
 
 // ── SVG icon map ─────────────────────────────────────────────────────────────
 

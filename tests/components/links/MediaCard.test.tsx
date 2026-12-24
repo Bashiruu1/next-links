@@ -1,6 +1,6 @@
 import { describe, it, expect } from "vitest";
 import { render, screen, fireEvent } from "@testing-library/react";
-import MediaCard from "@/components/MediaCard";
+import MediaCard from "@/components/links/MediaCard";
 import { LinkType } from "@/config/links";
 import type { CardLink, SiteConfig } from "@/config/links";
 

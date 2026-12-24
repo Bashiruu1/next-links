@@ -4,11 +4,11 @@ import { platformRegistry } from "@/lib/platforms/registry";
 import { formatFollowerCount } from "@/lib/platforms/utils";
 import { EMPTY_PLATFORM_DATA, type PlatformData } from "@/lib/platforms/types";
 import { fetchThumbnailsFromUrls } from "@/lib/platforms/tiktok/TikTokService";
-import ProfileHeader from "@/components/ProfileHeader";
-import LinkButton from "@/components/LinkButton";
-import MediaCard from "@/components/MediaCard";
-import SocialPill from "@/components/SocialPill";
-import TopBar from "@/components/TopBar";
+import ProfileHeader from "@/components/shared/ProfileHeader";
+import LinkButton from "@/components/links/LinkButton";
+import MediaCard from "@/components/links/MediaCard";
+import SocialPill from "@/components/links/SocialPill";
+import TopBar from "@/components/shared/TopBar";
 
 // ── Data resolution ───────────────────────────────────────────────────────────
 

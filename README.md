@@ -8,12 +8,12 @@ Live demo: *(add your URL here)*
 
 ## Features
 
-- **Single config file** — all profile info, links, colors, and metadata live in `src/config/links.ts`
+- **Single config file** — profile, socials and colors live in `src/config/shared/`; links and metadata in `src/config/links/`
 - **Three link types** — pill buttons, social pills with avatars, and TikTok-style cards with stacked phone thumbnails
 - **Server-side platform data** — optional TikTok / Instagram credentials add live follower counts and thumbnails; static fallbacks otherwise
 - **Daily refresh** — the page revalidates once a day (`revalidate = 86400`)
 - **Share modal** — native share sheet on mobile, clipboard + social links fallback on desktop
-- **Dark grid theme** — configurable via the theme block in `src/config/links.ts`
+- **Dark grid theme** — configurable via the theme block in `src/config/shared/index.ts`
 - **Typed config** — full TypeScript types with JSDoc; wrong config is a compile error
 - **Tests** — Vitest + React Testing Library covering components, the page, and config
 - **Docker support** — dev and test services via docker-compose (see [Docker](#docker))
@@ -33,10 +33,10 @@ npm run dev                # http://localhost:3000
 
 ## Customizing your page
 
-Everything lives in **`src/config/links.ts`**. Open it and update:
+Edit two files. Profile, theme and socials are in **`src/config/shared/index.ts`**:
 
 ```ts
-export const config: SiteConfig = {
+export const sharedConfig: SharedConfig = {
   profile: {
     name: "Your Name",
     bio:  "Your bio here",
@@ -58,6 +58,14 @@ export const config: SiteConfig = {
     { platform: "tiktok",    url: "https://tiktok.com/@yourhandle" },
     // instagram | tiktok | twitter | youtube | facebook | linkedin | github | website
   ],
+};
+```
+
+Links and page metadata are in **`src/config/links/index.ts`**:
+
+```ts
+export const config: SiteConfig = {
+  ...sharedConfig,
 
   links: [
     // Pill button
@@ -126,11 +134,12 @@ next-links/
 │   │   ├── page.tsx          # async Server Component — resolves card data on the server
 │   │   ├── layout.tsx        # root layout, metadata, CSP
 │   │   └── globals.css       # dark grid background + Tailwind
-│   ├── components/           # TopBar, ProfileHeader, link items, share UI, icons
+│   ├── components/
+│   │   ├── links/            # links page items: button, card, social pill
+│   │   └── shared/           # TopBar, ProfileHeader, share UI, icons
 │   ├── config/
-│   │   └── links.ts          # ← edit this file to customize your page
-│   ├── hooks/
-│   │   └── useShare.ts       # share modal state
+│   │   ├── links/index.ts    # ← your links and page metadata
+│   │   └── shared/index.ts   # ← your profile, socials and theme
 │   └── lib/
 │       └── platforms/        # TikTok and Instagram clients, services, registry
 ├── tests/                    # Vitest + React Testing Library

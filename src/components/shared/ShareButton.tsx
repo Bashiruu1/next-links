@@ -2,10 +2,10 @@
 
 import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
-import { config } from "@/config/links";
-import { useShare } from "@/hooks/useShare";
-import ShareModal from "@/components/ShareModal";
-import LinkShareOverlay from "@/components/LinkShareOverlay";
+import { sharedConfig } from "@/config/shared";
+import { useShare } from "@/components/shared/useShare";
+import ShareModal from "@/components/shared/ShareModal";
+import LinkShareOverlay from "@/components/shared/LinkShareOverlay";
 
 interface ShareButtonProps {
   /** URL to share (passed to navigator.share). */
@@ -71,7 +71,7 @@ export default function ShareButton({ url, title, color, className = "", shareOv
           />
         ) : (
           <ShareModal
-            username={config.profile.username}
+            username={sharedConfig.profile.username}
             onClose={() => setShareOpen(false)}
           />
         ),

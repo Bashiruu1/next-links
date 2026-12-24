@@ -1,6 +1,6 @@
 import { describe, it, expect } from "vitest";
 import { render, screen } from "@testing-library/react";
-import SocialPill from "@/components/SocialPill";
+import SocialPill from "@/components/links/SocialPill";
 import { LinkType } from "@/config/links";
 import type { SocialPillLink, SiteConfig } from "@/config/links";
 

@@ -1,6 +1,6 @@
 import { describe, it, expect } from "vitest";
 import { render, screen } from "@testing-library/react";
-import ProfileHeader from "@/components/ProfileHeader";
+import ProfileHeader from "@/components/shared/ProfileHeader";
 import type { SiteConfig } from "@/config/links";
 
 const profile: SiteConfig["profile"] = {

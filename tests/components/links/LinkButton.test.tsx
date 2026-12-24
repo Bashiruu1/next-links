@@ -1,6 +1,6 @@
 import { describe, it, expect } from "vitest";
 import { render, screen } from "@testing-library/react";
-import LinkButton from "@/components/LinkButton";
+import LinkButton from "@/components/links/LinkButton";
 import { LinkType } from "@/config/links";
 import type { ButtonLink, SiteConfig } from "@/config/links";
 

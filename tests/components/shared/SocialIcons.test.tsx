@@ -1,6 +1,6 @@
 import { describe, it, expect } from "vitest";
 import { render } from "@testing-library/react";
-import { PlatformIcon } from "@/components/SocialIcons";
+import { PlatformIcon } from "@/components/shared/SocialIcons";
 import type { SocialPlatform } from "@/config/links";
 
 const platforms: SocialPlatform[] = [
